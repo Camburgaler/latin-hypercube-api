@@ -3,7 +3,6 @@
     "version": "2.1.0",
     "private": true,
     "scripts": {
-        "upgrade": "rm -rf node_modules package-lock.json && npm install",
         "dev": "next dev --turbopack",
         "build": "next build",
         "start": "next start",
@@ -12,7 +11,7 @@
     "dependencies": {
         "@camburgaler/latin-hypercube-shared": "^3",
         "dotenv": "^16",
-        "next": "^16",
+        "next": "^16.4.1",
         "react": "^19",
         "react-dom": "^19",
         "tmp-promise": "^3"
