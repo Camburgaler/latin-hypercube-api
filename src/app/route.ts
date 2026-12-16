@@ -23,12 +23,24 @@ const isWindows = process.platform === "win32";
 const LATIN_HYPERCUBE_GENERATOR_EXECUTABLE = isWindows ? "lhc.exe" : "lhc";
 const LHC_DIRECTORY = "/lhc";
 
-const allowedOrigins = ["https://www.camburgaler.com", "http://localhost:3000"];
+const allowedOrigins = [
+    "https://camburgaler.com",
+    "https://www.camburgaler.com",
+    "http://localhost:3000",
+];
+
+// Vercel preview deployments: <project>[-git-<branch>]-<hash>-<team>.vercel.app
+const vercelPreviewOrigin =
+    /^https:\/\/[a-z0-9-]+-camburgalers-projects\.vercel\.app$/;
+
+function isAllowedOrigin(origin: string): boolean {
+    return allowedOrigins.includes(origin) || vercelPreviewOrigin.test(origin);
+}
 
 function withCors(response: NextResponse, request: NextRequest): NextResponse {
     const origin =
         request.headers.get("Origin") ?? request.headers.get("origin");
-    if (origin && allowedOrigins.includes(origin)) {
+    if (origin && isAllowedOrigin(origin)) {
         response.headers.set("Access-Control-Allow-Origin", origin);
     }
 
@@ -137,6 +149,10 @@ async function ensureExecutableDownloaded(
         await fsSync.chmodSync(localExecutablePath, 0o755);
         await new Promise((resolve) => setTimeout(resolve, 1000)); // delay to release lock on file
     }
+}
+
+export async function OPTIONS(req: NextRequest): Promise<NextResponse> {
+    return withCors(new NextResponse(null, { status: 204 }), req);
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
